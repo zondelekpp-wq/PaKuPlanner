@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PaKuPlanner · Anchor Planner</title>
+<meta name="description" content="A free, offline planner that anchors to a habit you already have. Fill about 60% and count it as a win.">
+<meta name="theme-color" content="#7a5ca8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anchor Planner">
+<style>
+:root{--bg:#f5f1fb;--surface:#fff;--surface2:#ece5f7;--primary:#7a5ca8;--primary-2:#9b80c9;--deep:#4b3478;--on-primary:#fff;--text:#2a2238;--muted:#675d78;--border:#e2d9f0;--line:#d9cdee;--ring:#b9a3e0;--leaf:#c8372d;--radius:16px;--bw:1px}
+:root[data-theme="dark"]{--bg:#14111b;--surface:#1f1a29;--surface2:#2a2337;--primary:#b49ae0;--primary-2:#8f73c0;--deep:#d6c6f2;--on-primary:#17121f;--text:#ece6f5;--muted:#aaa1ba;--border:#352d44;--line:#463b59;--ring:#7d68a6}
+:root[data-theme="contrast"]{--bg:#000;--surface:#000;--surface2:#000;--primary:#ffe100;--primary-2:#ffe100;--deep:#ffe100;--on-primary:#000;--text:#fff;--muted:#fff;--border:#fff;--line:#fff;--ring:#ffe100;--bw:2px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+.serif{font-family:Georgia,"Times New Roman","Noto Serif","Noto Serif CJK SC",serif}
+#app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;padding:16px 16px 110px}
+h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:30px;line-height:1.15}
+h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--deep);display:flex;align-items:center;gap:8px}
+.kicker{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--primary);text-transform:uppercase}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.card{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--radius);padding:14px;margin-top:12px}
+.card.tint{background:var(--surface2);border-color:transparent}
+.card.dash{background:transparent;border-style:dashed}
+.must,.opt{display:inline-block;flex:0 0 auto;border-radius:50%}
+.must{width:10px;height:10px;background:var(--primary)}
+.opt{width:9px;height:9px;border:1.6px solid var(--primary)}
+.row{display:flex;gap:10px;align-items:center;min-height:46px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row input[type=text]{flex:1;border:0;background:transparent;padding:10px 0;min-width:0;outline:none}
+.row input[type=text]:focus{outline:none}
+.row:focus-within{border-bottom-color:var(--primary)}
+.done input[type=text]{text-decoration:line-through;color:var(--muted)}
+input[type=checkbox].bx{appearance:none;-webkit-appearance:none;margin:0;width:24px;height:24px;flex:0 0 24px;border:2px solid var(--primary);border-radius:7px;display:grid;place-items:center;cursor:pointer}
+input[type=checkbox].bx:checked{background:var(--primary)}
+input[type=checkbox].bx:checked::after{content:"";width:7px;height:12px;border:solid var(--on-primary);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+input[type=checkbox].bx:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+textarea,.field{width:100%;border:var(--bw) solid var(--border);background:var(--surface);border-radius:12px;padding:10px 12px;min-height:46px;resize:vertical}
+textarea:focus,.field:focus,select:focus{outline:3px solid var(--ring);outline-offset:1px}
+select.field{appearance:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:14px;border:2px solid var(--primary);background:var(--primary);color:var(--on-primary);font-weight:700;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--deep)}
+.btn.soft{background:var(--surface2);border-color:transparent;color:var(--deep)}
+.btn.block{display:flex;width:100%}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.iconbtn{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--deep);border-radius:12px;display:inline-grid;place-items:center;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:var(--bw) solid var(--border);background:var(--surface);cursor:pointer;font-size:15px}
+.chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg{display:flex;background:var(--surface2);border-radius:14px;padding:4px;gap:2px;margin-top:12px}
+.seg button{flex:1;min-height:44px;border:0;background:transparent;border-radius:10px;font-size:14px;color:var(--deep);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);font-weight:700;box-shadow:0 1px 3px rgba(60,40,100,.12)}
+.datebar{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:0 0 64px}
+.ring>div{width:50px;height:50px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.legend{margin-top:10px;font-size:13px;color:var(--muted);background:var(--surface2);border-radius:10px;padding:8px 10px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--ring);background:transparent;cursor:pointer;padding:0}
+.dot[aria-pressed="true"]{background:var(--primary);border-color:var(--primary)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.cal .h{font-size:12px;font-weight:700;color:var(--muted);text-align:center}
+.cal button{min-height:46px;border:var(--bw) solid var(--border);background:var(--surface);border-radius:10px;font-weight:700;color:var(--deep);cursor:pointer;position:relative;padding:4px}
+.cal button.we{background:var(--surface2)}
+.cal button.has::after{content:"";position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--primary)}
+.cal button.today{outline:2px solid var(--primary)}
+.cal span.empty{min-height:46px}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.mini{border:var(--bw) solid var(--border);background:var(--surface);border-radius:12px;padding:8px;cursor:pointer;text-align:left}
+.mini b{display:block;font-size:13px;color:var(--primary);margin-bottom:4px}
+.mini .g{display:grid;grid-template-columns:repeat(7,1fr);font-size:9px;line-height:12px;text-align:center;color:var(--muted)}
+.dayrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:var(--bw) solid var(--border);background:var(--surface);border-radius:14px;padding:12px 14px;margin-top:8px;cursor:pointer;min-height:56px}
+.dayrow .st{font-size:12px;font-weight:700;color:var(--deep);white-space:nowrap}
+.habit{overflow-x:auto;margin-top:8px}
+.habit table{border-collapse:collapse;font-size:11px}
+.habit th{font-weight:700;color:var(--muted);padding:2px;min-width:26px}
+.habit td{padding:2px;text-align:center}
+.habit td input{width:120px;border:0;border-bottom:1px solid var(--line);background:transparent;padding:6px 2px}
+.hd{width:24px;height:24px;border-radius:50%;border:1.6px solid var(--ring);background:transparent;padding:0;cursor:pointer}
+.hd[aria-pressed="true"]{background:var(--primary);border-color:var(--primary)}
+.quote{margin-top:18px;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:17px;color:var(--deep);display:flex;gap:8px;align-items:flex-start}
+.quote small{display:block;font-family:system-ui,sans-serif;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--primary);color:var(--on-primary);padding:10px 16px}
+.banner .btn{background:var(--on-primary);color:var(--primary);border-color:var(--on-primary);min-height:40px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:90vw;z-index:20;font-size:15px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:var(--bw) solid var(--border);display:flex;justify-content:center;padding:4px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav.tabs .in{display:flex;width:100%;max-width:560px}
+nav.tabs button{flex:1;min-height:54px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--muted);cursor:pointer}
+nav.tabs button[aria-current="page"]{color:var(--deep);font-weight:700}
+.win{display:flex;gap:12px;align-items:center;background:var(--primary);color:var(--on-primary);border-radius:var(--radius);padding:16px;margin-top:12px}
+.family a{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--text);padding:12px 0;border-bottom:1px solid var(--line);min-height:56px}
+.family a:last-child{border-bottom:0}
+.family .ico{width:40px;height:40px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;flex:0 0 40px;color:var(--deep)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.big{font-family:Georgia,serif;font-size:48px;font-weight:600;line-height:1}
+@media (prefers-reduced-motion:no-preference){.card,.win{transition:background .2s}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Please enable JavaScript to use the Anchor Planner.</noscript>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

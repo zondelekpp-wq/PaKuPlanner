@@ -1,0 +1,17 @@
+{
+  "name": "PaKuPlanner · Anchor Planner",
+  "short_name": "Anchor Planner",
+  "description": "A free, offline planner anchored to a habit you already have. Fill about 60% and count it as a win.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f1fb",
+  "theme_color": "#7a5ca8",
+  "lang": "en",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
