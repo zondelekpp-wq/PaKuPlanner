@@ -11,13 +11,15 @@ const FAMILY = [
   ['PaKuReading', 'https://zondelekpp-wq.github.io/PaKu/', 'fReading', 'M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z'],
   ['PaKuBraveVoice', 'https://zondelekpp-wq.github.io/PaKuBraveVoice/', 'fBrave', 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3']
 ];
+const APP_URL = 'https://zondelekpp-wq.github.io/PaKuPlanner/';
+const ADDON_URL = 'https://github.com/zondelekpp-wq/PaKuPlanner/releases/latest/download/PaKuPlanner-Alarm.apk';
 const LINKS = { books: 'https://zondelekpp-wq.github.io/HieronimTyszko/', coffee: 'https://buymeacoffee.com/Hieronim', family: 'https://zondelekpp-wq.github.io/PaKuFamily/' };
 
 /* ---------- state ---------- */
 function blank() {
   return {
     v: 1,
-    settings: { lang: guessLang(), anchor: '', anchorOwn: '', time: '07:30', start: 'day', weekStart: guessWeekStart(), theme: 'light', setupDone: false },
+    settings: { lang: guessLang(), anchor: '', anchorOwn: '', time: '07:30', start: 'day', weekStart: guessWeekStart(), theme: 'light', setupDone: false, wake: { on: false, days: 127, sound: true } },
     days: {}, weeks: {}, months: {}, quarters: {}, years: {},
     habits: { names: ['', '', '', '', '', ''], marks: {} },
     lists: { groceries: [], home: [], other: [], joy5: [], joy60: [], joyWeekend: [], forward: [] },
@@ -35,6 +37,7 @@ function guessWeekStart() {
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = blank(); }
 S.settings = Object.assign(blank().settings, S.settings || {});
+S.settings.wake = Object.assign({ on: false, days: 127, sound: true }, S.settings.wake || {});
 let saveTimer = null;
 function save() {
   clearTimeout(saveTimer);
@@ -175,6 +178,22 @@ function settingsCore(inSetup) {
   return h + '</div>';
 }
 function lc(x) { return ['de', 'zh'].includes(S.settings.lang) ? x : x.charAt(0).toLowerCase() + x.slice(1); }
+function vWake() {
+  const w = S.settings.wake;
+  const order = S.settings.weekStart === 0 ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+  const names = order.map(i => new Intl.DateTimeFormat(loc(), { weekday: 'short' }).format(parse(addDays('2027-01-04', i))));
+  return '<div class="card" id="wake"><h2>' + esc(t('wakeTitle')) + '<span style="flex:1"></span>' + speakBtn(t('wakeBody')) + '</h2><p class="small" style="margin:8px 0 10px">' + esc(t('wakeBody')) + '</p>' +
+    '<div class="chips">' + [['1', 'wakeOn'], ['0', 'wakeOff']].map(o => '<button class="chip" data-act="wakeOn" data-v="' + o[0] + '" aria-pressed="' + (w.on === (o[0] === '1')) + '">' + esc(t(o[1])) + '</button>').join('') + '</div>' +
+    '<p class="small" style="margin:12px 0 6px"><b>' + esc(t('nudge')) + '</b></p><input type="time" class="field" data-setting="time" value="' + esc(S.settings.time) + '" aria-label="' + esc(t('nudge')) + '">' +
+    '<p class="small" style="margin:12px 0 6px"><b>' + esc(t('wakeDays')) + '</b></p><div class="chips">' + order.map((i, k) => '<button class="chip' + (i === 6 ? ' sunchip' : '') + '" data-act="wakeDay" data-v="' + i + '" aria-pressed="' + !!(w.days & (1 << i)) + '">' + esc(names[k]) + '</button>').join('') + '</div>' +
+    '<div class="chips" style="margin-top:10px">' + [['1', 'wakeSound'], ['0', 'wakeVibrate']].map(o => '<button class="chip" data-act="wakeSound" data-v="' + o[0] + '" aria-pressed="' + (w.sound === (o[0] === '1')) + '">' + esc(t(o[1])) + '</button>').join('') + '</div>' +
+    '<h2 style="margin-top:18px">' + esc(t('wakeAndroid')) + '</h2>' +
+    '<p class="small" style="margin:8px 0 6px"><b>' + esc(t('wakeStep1')) + '</b></p><a class="btn soft block" href="' + ADDON_URL + '">' + esc(t('wakeGet')) + '</a>' +
+    '<p class="small" style="margin:12px 0 6px"><b>' + esc(t('wakeStep2')) + '</b></p><button class="btn block" data-act="wakeSave">' + esc(t('wakeSave')) + '</button>' +
+    '<p class="small muted" style="margin:8px 0 0">' + esc(t('wakeNote')) + '</p>' +
+    '<h2 style="margin-top:18px">' + esc(t('wakeIosTitle')) + '</h2><p class="small" style="margin:8px 0">' + esc(t('wakeIos')) + '</p><button class="btn ghost block" data-act="copyUrl">' + esc(t('copyUrl')) + '</button>' +
+    '<p class="small muted" style="margin:12px 0 0">' + esc(t('nudgeNote')) + '</p><button class="btn ghost block" style="margin-top:8px" data-act="ics">' + esc(t('addToCal')) + '</button></div>';
+}
 function rulesText() { return [1, 2, 3, 4, 5, 6].map(i => t('r' + i + 't') + '. ' + t('r' + i)).join(' '); }
 function rulesHtml() {
   return [1, 2, 3, 4, 5, 6].map(i => '<div style="display:flex;gap:12px;margin-top:12px"><span style="flex:0 0 30px;height:30px;border-radius:50%;background:var(--surface2);color:var(--deep);display:grid;place-items:center;font-weight:700">' + i + '</span><div><b>' + esc(t('r' + i + 't')) + '</b><div class="small" style="margin-top:2px">' + esc(t('r' + i)) + '</div></div></div>').join('');
@@ -184,7 +203,7 @@ function vDay(s, isToday) {
   const d = day(s); const f = fill(d); const base = 'days.' + s;
   const ring = 'background:conic-gradient(var(--primary) 0 ' + Math.min(f.pct, 100) + '%, var(--border) ' + Math.min(f.pct, 100) + '% 100%)';
   const st = S.settings; const aLabel = st.anchor === 'own' ? st.anchorOwn : (st.anchor ? t('a_' + st.anchor) : '');
-  let h = '<div class="datebar"><div><p class="kicker">' + esc(t('kickerDay', { wd: fmt(s, { weekday: 'long' }), n: weekNo(s) })) + '</p><h1>' + esc(fmt(s, { day: 'numeric', month: 'long' })) + '</h1></div>' +
+  let h = '<div class="datebar"><div><p class="kicker"' + (parse(s).getDay() === 0 ? ' style="color:var(--sun)"' : '') + '>' + esc(t('kickerDay', { wd: fmt(s, { weekday: 'long' }), n: weekNo(s) })) + '</p><h1>' + esc(fmt(s, { day: 'numeric', month: 'long' })) + '</h1></div>' +
     '<div style="text-align:center"><div class="ring" id="ring" style="' + ring + '" role="img" aria-label="' + f.pct + '%"><div>' + f.pct + '%</div></div><div id="winlbl" class="small" style="font-weight:700;color:var(--deep);min-height:20px">' + (f.win ? esc(t('fullWin')) + ' ✓' : '') + '</div></div></div>' +
     navArrows('dayNav');
   if (d.chaos) {
@@ -219,7 +238,7 @@ function vWeek(s) {
     const ds = addDays(ws, i); const d = peekDay(ds); const f = fill(d);
     const first = d ? (d.pri.find(x => x) || (d.tasks[0] && d.tasks[0].t) || '') : '';
     const status = d && d.chaos ? t('chaosWin') + ' ✓' : (f.win ? t('fullWin') + ' ✓' : (f.pct ? f.pct + '%' : ''));
-    h += '<button class="dayrow' + (ds === todayISO() ? '" style="border-color:var(--primary);border-width:2px' : '') + '" data-act="openDay" data-v="' + ds + '"><span><b>' + esc(fmt(ds, { weekday: 'short', day: 'numeric' })) + '</b> · <span class="' + (first ? '' : 'muted') + '">' + esc(first || t('nothingYet')) + '</span></span><span class="st">' + esc(status) + '</span></button>';
+    h += '<button class="dayrow' + (parse(ds).getDay() === 0 ? ' sunrow' : '') + (ds === todayISO() ? '" style="border-color:var(--primary);border-width:2px' : '') + '" data-act="openDay" data-v="' + ds + '"><span><b>' + esc(fmt(ds, { weekday: 'short', day: 'numeric' })) + '</b> · <span class="' + (first ? '' : 'muted') + '">' + esc(first || t('nothingYet')) + '</span></span><span class="st">' + esc(status) + '</span></button>';
   }
   h += quoteBlock(Math.floor(dayIndex(ws) / 7) + 3);
   return h;
@@ -237,7 +256,7 @@ function vMonth(s) {
   for (let i = 0; i < c.lead; i++) h += '<span class="empty"></span>';
   for (let dn = 1; dn <= c.days; dn++) {
     const ds = mk + '-' + pad(dn); const wd = parse(ds).getDay();
-    h += '<button class="' + [(wd === 0 || wd === 6) ? 'we' : '', hasContent(ds) ? 'has' : '', ds === today ? 'today' : ''].join(' ') + '" data-act="openDay" data-v="' + ds + '" aria-label="' + esc(fmt(ds, { day: 'numeric', month: 'long' })) + '">' + dn + '</button>';
+    h += '<button class="' + [wd === 6 ? 'we' : '', wd === 0 ? 'sun' : '', hasContent(ds) ? 'has' : '', ds === today ? 'today' : ''].join(' ') + '" data-act="openDay" data-v="' + ds + '" aria-label="' + esc(fmt(ds, { day: 'numeric', month: 'long' })) + '">' + dn + '</button>';
   }
   h += '</div>' +
     '<div class="card tint"><h2><span class="must"></span>' + esc(t('monthTop3')) + '</h2>' + lines('months.' + mk + '.top3', m.top3) + '</div>' +
@@ -287,7 +306,7 @@ function vYear(s) {
     const mk = y + '-' + pad(mi + 1); const c = monthCells(mk);
     h += '<button class="mini" data-act="openMonth" data-v="' + mk + '-01"><b>' + esc(fmt(mk + '-01', { month: 'short' })) + '</b><span class="g">' + heads.map(x => '<span>' + esc(x) + '</span>').join('');
     for (let i = 0; i < c.lead; i++) h += '<span></span>';
-    for (let dn = 1; dn <= c.days; dn++) h += '<span' + (hasContent(mk + '-' + pad(dn)) ? ' style="color:var(--primary);font-weight:700"' : '') + '>' + dn + '</span>';
+    for (let dn = 1; dn <= c.days; dn++) { const isSun = parse(mk + '-' + pad(dn)).getDay() === 0; h += '<span' + (hasContent(mk + '-' + pad(dn)) ? ' style="color:var(--primary);font-weight:700"' : (isSun ? ' class="sunt"' : '')) + '>' + dn + '</span>'; }
     h += '</span></button>';
   }
   h += '</div><div class="card"><h2><span class="must"></span>' + esc(t('importantDates')) + '</h2>' + textList('years.' + y + '.dates', yo.dates, t('datesPh')) + '</div>' + quoteBlock(y);
@@ -345,6 +364,7 @@ function vMore() {
   let h = '<h1>' + esc(t('more')) + '</h1>' +
     '<div class="card family"><h2>' + esc(t('family')) + '</h2><p class="small muted" style="margin:6px 0 4px">' + esc(t('familyHint')) + '</p>' +
     FAMILY.map(f => '<a href="' + f[1] + '" target="_blank" rel="noopener"><span class="ico">' + ic(f[3]) + '</span><span><b>' + f[0] + '</b><br><span class="small muted">' + esc(t(f[2])) + '</span></span></a>').join('') + '</div>' +
+    vWake() +
     '<h2 style="margin-top:22px">' + esc(t('settings')) + '</h2>' +
     '<div class="card"><p class="small" style="margin:0 0 8px"><b>' + esc(t('chooseAnchor')) + '</b></p><div class="chips">' + ANCHORS.map(a => '<button class="chip" data-act="anchor" data-v="' + a + '" aria-pressed="' + (S.settings.anchor === a) + '">' + esc(t('a_' + a)) + '</button>').join('') + '</div>' +
     (S.settings.anchor === 'own' ? '<input class="field" style="margin-top:8px" data-setting="anchorOwn" value="' + esc(S.settings.anchorOwn) + '" placeholder="' + esc(t('ownPlaceholder')) + '" aria-label="' + esc(t('a_own')) + '">' : '') + '</div>' +
@@ -368,9 +388,13 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferr
 window.addEventListener('appinstalled', () => { deferredPrompt = null; render(); });
 function installBanner() {
   if (standalone()) return '';
-  if (deferredPrompt) return '<div class="banner"><span style="display:flex;gap:8px;align-items:center">' + I.anchor + '<b>Anchor Planner</b></span><button class="btn" data-act="install">' + esc(t('install')) + '</button></div>';
-  if (isIOS) return '<div class="banner small"><span>' + esc(t('installIos')) + '</span></div>';
-  return '';
+  let h = '<div class="banner"><span style="display:flex;gap:10px;align-items:center">' + I.anchor + '<span><b>' + esc(t('installTitle')) + '</b><br><span class="small" style="opacity:.92">' + esc(t('installBody')) + '</span></span></span>' +
+    '<button class="btn" data-act="install">' + esc(deferredPrompt ? t('installNow') : t('install')) + '</button></div>';
+  if (UI.installHelp) {
+    const order = isIOS ? ['hIos', 'hAndroid', 'hSamsung', 'hDesktop'] : ['hAndroid', 'hSamsung', 'hIos', 'hDesktop'];
+    h += '<div class="card tint" style="margin:0;border-radius:0"><p style="margin:0 0 6px"><b>' + esc(t('installSteps')) + '</b></p>' + order.map(k => '<p class="small" style="margin:6px 0">' + esc(t(k)) + '</p>').join('') + '</div>';
+  }
+  return h;
 }
 
 /* ---------- render ---------- */
@@ -464,7 +488,13 @@ appEl.addEventListener('click', e => {
     }
     case 'speak': speak(el.dataset.text); break;
     case 'ics': downloadICS(); break;
-    case 'install': if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.finally(() => { deferredPrompt = null; render(); }); } break;
+    case 'install': if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.finally(() => { deferredPrompt = null; render(); }); } else { UI.installHelp = !UI.installHelp; render(true); } break;
+    case 'wakeOn': S.settings.wake.on = v === '1'; save(); render(true); break;
+    case 'wakeSound': S.settings.wake.sound = v === '1'; save(); render(true); break;
+    case 'wakeDay': S.settings.wake.days ^= (1 << Number(v)); save(); render(true); break;
+    case 'wakeSave': { const w = S.settings.wake; const tm = (S.settings.time || '07:30').split(':');
+      location.href = w.on ? 'pakuplanner://set?on=1&h=' + Number(tm[0]) + '&m=' + Number(tm[1]) + '&d=' + w.days + '&s=' + (w.sound ? 1 : 0) : 'pakuplanner://set?on=0'; break; }
+    case 'copyUrl': try { navigator.clipboard.writeText(APP_URL).then(() => toast(t('copied'))); } catch (err) { toast(APP_URL); } break;
     case 'export': exportData(); break;
     case 'reset': if (window.confirm(t('confirmReset'))) { S = blank(); try { localStorage.removeItem(KEY); } catch (err) {} UI.view = 'setup'; render(); } break;
   }
@@ -498,6 +528,10 @@ function downloadICS() {
 function exportData() { download('anchor-planner-backup-' + todayISO() + '.json', JSON.stringify(S), 'application/json'); }
 
 /* ---------- start ---------- */
+try {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('from') === 'alarm' && S.settings.setupDone) { UI.view = 'today'; UI.date = todayISO(); setTimeout(() => toast(t('alarmHello')), 300); history.replaceState(null, '', location.pathname); }
+} catch (e) {}
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => {};
 render();

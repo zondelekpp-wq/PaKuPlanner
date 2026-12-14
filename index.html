@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Anchor Planner">
 <style>
-:root{--bg:#f5f1fb;--surface:#fff;--surface2:#ece5f7;--primary:#7a5ca8;--primary-2:#9b80c9;--deep:#4b3478;--on-primary:#fff;--text:#2a2238;--muted:#675d78;--border:#e2d9f0;--line:#d9cdee;--ring:#b9a3e0;--leaf:#c8372d;--radius:16px;--bw:1px}
-:root[data-theme="dark"]{--bg:#14111b;--surface:#1f1a29;--surface2:#2a2337;--primary:#b49ae0;--primary-2:#8f73c0;--deep:#d6c6f2;--on-primary:#17121f;--text:#ece6f5;--muted:#aaa1ba;--border:#352d44;--line:#463b59;--ring:#7d68a6}
-:root[data-theme="contrast"]{--bg:#000;--surface:#000;--surface2:#000;--primary:#ffe100;--primary-2:#ffe100;--deep:#ffe100;--on-primary:#000;--text:#fff;--muted:#fff;--border:#fff;--line:#fff;--ring:#ffe100;--bw:2px}
+:root{--sun:#b02e63;--sunbg:#fbe4ee;--bg:#f5f1fb;--surface:#fff;--surface2:#ece5f7;--primary:#7a5ca8;--primary-2:#9b80c9;--deep:#4b3478;--on-primary:#fff;--text:#2a2238;--muted:#675d78;--border:#e2d9f0;--line:#d9cdee;--ring:#b9a3e0;--leaf:#c8372d;--radius:16px;--bw:1px}
+:root[data-theme="dark"]{--sun:#f08ab4;--sunbg:#3a2030;--bg:#14111b;--surface:#1f1a29;--surface2:#2a2337;--primary:#b49ae0;--primary-2:#8f73c0;--deep:#d6c6f2;--on-primary:#17121f;--text:#ece6f5;--muted:#aaa1ba;--border:#352d44;--line:#463b59;--ring:#7d68a6}
+:root[data-theme="contrast"]{--sun:#ff9ccc;--sunbg:#000;--bg:#000;--surface:#000;--surface2:#000;--primary:#ffe100;--primary-2:#ffe100;--deep:#ffe100;--on-primary:#000;--text:#fff;--muted:#fff;--border:#fff;--line:#fff;--ring:#ffe100;--bw:2px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
@@ -69,7 +69,7 @@ select.field{appearance:auto}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
 .cal .h{font-size:12px;font-weight:700;color:var(--muted);text-align:center}
 .cal button{min-height:46px;border:var(--bw) solid var(--border);background:var(--surface);border-radius:10px;font-weight:700;color:var(--deep);cursor:pointer;position:relative;padding:4px}
-.cal button.we{background:var(--surface2)}
+.cal button.we{background:var(--surface2)} .cal button.sun{background:var(--sunbg);color:var(--sun)} .mini .sunt{color:var(--sun);font-weight:700} .dayrow.sunrow{background:var(--sunbg)} .dayrow.sunrow b{color:var(--sun)} .chip.sunchip{color:var(--sun)} .chip.sunchip[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);color:#fff}
 .cal button.has::after{content:"";position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--primary)}
 .cal button.today{outline:2px solid var(--primary)}
 .cal span.empty{min-height:46px}
@@ -89,7 +89,7 @@ select.field{appearance:auto}
 .quote{margin-top:18px;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:17px;color:var(--deep);display:flex;gap:8px;align-items:flex-start}
 .quote small{display:block;font-family:system-ui,sans-serif;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
 .banner{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--primary);color:var(--on-primary);padding:10px 16px}
-.banner .btn{background:var(--on-primary);color:var(--primary);border-color:var(--on-primary);min-height:40px}
+.banner .btn{background:var(--on-primary);color:var(--primary);border-color:var(--on-primary);min-height:44px;flex:0 0 auto}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 18px;border-radius:12px;max-width:90vw;z-index:20;font-size:15px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:var(--bw) solid var(--border);display:flex;justify-content:center;padding:4px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
 nav.tabs .in{display:flex;width:100%;max-width:560px}
