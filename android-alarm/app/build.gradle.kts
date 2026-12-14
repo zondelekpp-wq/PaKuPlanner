@@ -24,7 +24,7 @@ android {
             create("release") {
                 storeFile = file(releaseStore)
                 storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: "pakuplanner"
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "pakuplanner"
                 keyPassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
             }
         }

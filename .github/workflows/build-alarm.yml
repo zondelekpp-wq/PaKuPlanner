@@ -1,4 +1,4 @@
-name: Build Android alarm add-on
+name: Build Android add-on
 
 on:
   push:
@@ -23,16 +23,30 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - name: Check signing key
+        id: key
         env:
           KS: ${{ secrets.KEYSTORE_BASE64 }}
           PW: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KS" ] || [ -z "$PW" ]; then
-            echo "::error::Brak sekretów KEYSTORE_BASE64 / KEYSTORE_PASSWORD – APK nie zostanie opublikowany."
-            exit 1
+            echo "::warning::No KEYSTORE_BASE64 / KEYSTORE_PASSWORD secrets yet – building a test (debug) APK only, no release."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+      - name: Build test APK (no signing key yet)
+        if: steps.key.outputs.signed == 'false'
+        working-directory: android-alarm
+        run: gradle assembleDebug --no-daemon
+      - name: Keep test APK as a workflow artifact
+        if: steps.key.outputs.signed == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: PaKuPlanner-Alarm-test
+          path: android-alarm/app/build/outputs/apk/debug/app-debug.apk
       - name: Build signed APK
+        if: steps.key.outputs.signed == 'true'
         working-directory: android-alarm
         env:
           RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
@@ -40,10 +54,12 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: gradle assembleRelease --no-daemon
       - name: Rename APK
+        if: steps.key.outputs.signed == 'true'
         run: |
           cp android-alarm/app/build/outputs/apk/release/app-release.apk PaKuPlanner-Alarm.apk
           rm -f "$RUNNER_TEMP/release.jks"
       - name: Publish release
+        if: steps.key.outputs.signed == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: alarm-v${{ github.run_number }}
