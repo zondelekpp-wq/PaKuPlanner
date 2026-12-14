@@ -15,7 +15,6 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
-import android.view.MotionEvent
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -64,6 +63,12 @@ private fun formatNext(at: Long): String =
 
 /** „Nie dziś”: jedno dotknięcie wyłącza (to planer, nie egzamin). */
 private fun Context.stopButton(onStop: () -> Unit): Button = button(Texts.get("skip"), false) { onStop() }
+
+private fun Context.stopRinging() {
+    AlarmService.send(this, AlarmService.ACTION_STOP)
+    AlarmService.stopVibration(this)
+    Toast.makeText(this, Texts.get("off"), Toast.LENGTH_SHORT).show()
+}
 
 /** Ekran nad blokadą: „Czas na planer” – otwiera planer sam po chwili. */
 class RingActivity : Activity() {
