@@ -12,7 +12,7 @@ const FAMILY = [
   ['PaKuBraveVoice', 'https://zondelekpp-wq.github.io/PaKuBraveVoice/', 'fBrave', 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3']
 ];
 const APP_URL = 'https://zondelekpp-wq.github.io/PaKuPlanner/';
-const ADDON_URL = 'https://github.com/zondelekpp-wq/PaKuPlanner/releases/latest/download/PaKuPlanner-Alarm.apk';
+const ADDON_URL = 'https://zondelekpp-wq.github.io/PaKuBraveVoice/planner-addon/PaKuPlanner-Alarm.apk';
 const LINKS = { books: 'https://zondelekpp-wq.github.io/HieronimTyszko/', coffee: 'https://buymeacoffee.com/Hieronim', family: 'https://zondelekpp-wq.github.io/PaKuFamily/' };
 
 /* ---------- state ---------- */
