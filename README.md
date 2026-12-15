@@ -1,13 +1,13 @@
-# PaKuPlanner · Anchor Planner
+# MaZuZoPlanner · Anchor Planner
 
-Free, offline planner app from PaKuFamily. Anchor it to a habit you already have, fill about 60% and count it as a win.
+Free, offline planner app from MaZuZoFamily. Anchor it to a habit you already have, fill about 60% and count it as a win.
 
 Open: https://zondelekpp-wq.github.io/PaKuPlanner/
 
-© 2026 PaKuFamily. All rights reserved. Copying, modifying or redistributing without written permission is not allowed.
+© 2026 MaZuZoFamily. All rights reserved. Copying, modifying or redistributing without written permission is not allowed.
 
 ## Layout
 
 - Root: the PWA (index.html, app.js, i18n.js, sw.js, manifest, icons). Bump the cache name in sw.js on every update.
 - `inserts/`: free printable inserts (PDF) linked from the paper planner.
-- The Android add-on that opens the planner by itself lives in the PaKuBraveVoice repo (`planner-alarm/`), so it is signed with the PaKu family key. The APK is published at https://zondelekpp-wq.github.io/PaKuBraveVoice/planner-addon/PaKuPlanner-Alarm.apk
+- The Android add-on that opens the planner by itself lives in the MaZuZoBraveVoice repo (`planner-alarm/`), so it is signed with the MaZuZo family key. The APK is published at https://zondelekpp-wq.github.io/PaKuBraveVoice/planner-addon/PaKuPlanner-Alarm.apk

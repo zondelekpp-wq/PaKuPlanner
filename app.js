@@ -1,4 +1,4 @@
-/* PaKuPlanner – Anchor Planner. Offline, no account, data stays on this device. */
+/* MaZuZoPlanner – Anchor Planner. Offline, no account, data stays on this device. */
 (function () {
 'use strict';
 
@@ -6,10 +6,10 @@ const KEY = 'pakuplanner.v1';
 const SPEECH = { en: 'en-GB', pl: 'pl-PL', de: 'de-DE', es: 'es-ES', fr: 'fr-FR', zh: 'zh-CN', uk: 'uk-UA', lv: 'lv-LV' };
 const ANCHORS = ['coffee', 'breakfast', 'commute', 'lunch', 'evening', 'bedtime', 'grounding', 'own'];
 const FAMILY = [
-  ['PaKuGrounding', 'https://zondelekpp-wq.github.io/PaKuGrounding/', 'fGrounding', 'M12 3v18M5 12H2a10 10 0 0 0 20 0h-3'],
-  ['PaKuSteps', 'https://zondelekpp-wq.github.io/PaKuSteps/', 'fSteps', 'M4 18h4v-4h4v-4h4V6h4'],
-  ['PaKuReading', 'https://zondelekpp-wq.github.io/PaKu/', 'fReading', 'M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z'],
-  ['PaKuBraveVoice', 'https://zondelekpp-wq.github.io/PaKuBraveVoice/', 'fBrave', 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3']
+  ['MaZuZoGrounding', 'https://zondelekpp-wq.github.io/PaKuGrounding/', 'fGrounding', 'M12 3v18M5 12H2a10 10 0 0 0 20 0h-3'],
+  ['MaZuZoSteps', 'https://zondelekpp-wq.github.io/PaKuSteps/', 'fSteps', 'M4 18h4v-4h4v-4h4V6h4'],
+  ['MaZuZoReading', 'https://zondelekpp-wq.github.io/PaKu/', 'fReading', 'M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z'],
+  ['MaZuZoBraveVoice', 'https://zondelekpp-wq.github.io/PaKuBraveVoice/', 'fBrave', 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3']
 ];
 const APP_URL = 'https://zondelekpp-wq.github.io/PaKuPlanner/';
 const ADDON_URL = 'https://zondelekpp-wq.github.io/PaKuBraveVoice/planner-addon/PaKuPlanner-Alarm.apk';
@@ -376,7 +376,7 @@ function vMore() {
     '<div class="card"><h2>' + esc(t('backup')) + '</h2><p class="small muted" style="margin:6px 0 10px">' + esc(t('privacyNote')) + '</p><div class="grid2"><button class="btn soft" data-act="export">' + esc(t('exportData')) + '</button><label class="btn soft" style="cursor:pointer">' + esc(t('importData')) + '<input type="file" accept="application/json,.json" data-act="import" class="sr"></label></div></div>' +
     '<details class="card"><summary>' + esc(t('terms')) + '</summary><p class="small" style="margin:8px 0 0">' + esc(t('termsText')) + '</p></details>' +
     '<button class="btn ghost block" style="margin-top:16px;border-color:var(--leaf);color:var(--leaf)" data-act="reset">' + esc(t('resetAll')) + '</button>' +
-    '<p class="small muted" style="text-align:center;margin-top:18px">PaKuPlanner · <a href="' + LINKS.family + '" target="_blank" rel="noopener" style="color:inherit">PaKuFamily</a></p>';
+    '<p class="small muted" style="text-align:center;margin-top:18px">MaZuZoPlanner · <a href="' + LINKS.family + '" target="_blank" rel="noopener" style="color:inherit">MaZuZoFamily</a></p>';
   return h;
 }
 
