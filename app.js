@@ -1,4 +1,4 @@
-/* MaZuZoPlanner – Anchor Planner. Offline, no account, data stays on this device. */
+/* MaZuZoPlanner – The 60% Planner. Offline, no account, data stays on this device. */
 (function () {
 'use strict';
 
@@ -19,7 +19,7 @@ const LINKS = { books: 'https://zondelekpp-wq.github.io/HieronimTyszko/', coffee
 function blank() {
   return {
     v: 1,
-    settings: { lang: guessLang(), anchor: '', anchorOwn: '', time: '07:30', start: 'day', weekStart: guessWeekStart(), theme: 'light', setupDone: false, wake: { on: false, days: 127, sound: true } },
+    settings: { lang: guessLang(), anchor: '', anchorOwn: '', time: '07:30', start: 'day', weekStart: guessWeekStart(), theme: 'light', accent: 'lavender', yearStart: 1, lastOpen: '', setupDone: false, wake: { on: false, days: 127, sound: true } },
     days: {}, weeks: {}, months: {}, quarters: {}, years: {},
     habits: { names: ['', '', '', '', '', ''], marks: {} },
     lists: { groceries: [], home: [], other: [], joy5: [], joy60: [], joyWeekend: [], forward: [] },
@@ -44,7 +44,9 @@ function save() {
   saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ } }, 250);
 }
 
-const UI = { view: S.settings.setupDone ? null : 'setup', plan: null, date: todayISO(), toast: '', speaking: false };
+const UI = { view: S.settings.setupDone ? null : 'setup', plan: null, date: todayISO(), toast: '', speaking: false, welcome: false };
+try { const lo = S.settings.lastOpen; if (lo && S.settings.setupDone && (Math.floor(parse(todayISO()) / 864e5) - Math.floor(parse(lo) / 864e5)) >= 3) UI.welcome = true; } catch (e) {}
+S.settings.lastOpen = todayISO(); save();
 UI.view = UI.view || 'today';
 UI.plan = { day: 'day', week: 'week', month: 'month' }[S.settings.start] || 'week';
 if (S.settings.setupDone && S.settings.start !== 'day') UI.view = 'plan';
@@ -68,7 +70,13 @@ function weekNo(s) { const ws = weekStartOf(s); const y = parse(ws).getFullYear(
 function loc() { return { en: 'en-GB', zh: 'zh-CN', uk: 'uk-UA', lv: 'lv-LV' }[S.settings.lang] || S.settings.lang; }
 function fmt(s, o) { return new Intl.DateTimeFormat(loc(), o).format(parse(s)); }
 function monthKey(s) { return s.slice(0, 7); }
-function quarterKey(s) { const d = parse(s); return d.getFullYear() + '-Q' + (Math.floor(d.getMonth() / 3) + 1); }
+function ys() { return Number(S.settings.yearStart) || 1; }
+function planYear(s) { const d = parse(s); return d.getMonth() + 1 >= ys() ? d.getFullYear() : d.getFullYear() - 1; }
+function pyLabel(y) { return ys() === 1 ? String(y) : y + '/' + pad((y + 1) % 100); }
+function pyStart(y) { return y + '-' + pad(ys()) + '-01'; }
+function addMonths(s, n) { const d = parse(s); d.setDate(1); d.setMonth(d.getMonth() + n); return iso(d); }
+function relMonth(s) { return (parse(s).getMonth() + 1 - ys() + 12) % 12; }
+function quarterKey(s) { return pyLabel(planYear(s)) + '-Q' + (Math.floor(relMonth(s) / 3) + 1); }
 function wdNames(style) {
   const base = parse('2027-01-03'); // a Sunday
   const out = [];
@@ -170,10 +178,13 @@ function settingsCore(inSetup) {
     '<div class="card"><p class="small" style="margin:0 0 8px"><b>' + esc(t('mostly')) + '</b></p><div class="chips">' +
     ['day', 'week', 'month'].map(k => '<button class="chip" data-act="startView" data-v="' + k + '" aria-pressed="' + (st.start === k) + '">' + esc(t('layout' + k[0].toUpperCase() + k.slice(1))) + '</button>').join('') + '</div>' +
     '<p class="small" style="margin:14px 0 8px"><b>' + esc(t('weekStarts')) + '</b></p><div class="chips">' +
-    [1, 0].map(k => '<button class="chip" data-act="weekStart" data-v="' + k + '" aria-pressed="' + (st.weekStart === k) + '">' + esc(new Intl.DateTimeFormat(loc(), { weekday: 'long' }).format(parse(k ? '2027-01-04' : '2027-01-03'))) + '</button>').join('') + '</div>';
+    [1, 0].map(k => '<button class="chip" data-act="weekStart" data-v="' + k + '" aria-pressed="' + (st.weekStart === k) + '">' + esc(new Intl.DateTimeFormat(loc(), { weekday: 'long' }).format(parse(k ? '2027-01-04' : '2027-01-03'))) + '</button>').join('') + '</div>' +
+    '<label for="ystart" class="small" style="display:block;margin:14px 0 8px"><b>' + esc(t('yearStarts')) + '</b></label><select id="ystart" class="field" data-set="yearStart">' + [1,2,3,4,5,6,7,8,9,10,11,12].map(m => '<option value="' + m + '"' + (m === ys() ? ' selected' : '') + '>' + esc(new Intl.DateTimeFormat(loc(), { month: 'long' }).format(new Date(2027, m - 1, 1))) + '</option>').join('') + '</select>' +
+    '<p class="small muted" style="margin:6px 0 0">' + esc(t('yearStartsHint')) + '</p>';
   if (!inSetup) {
     h += '<p class="small" style="margin:14px 0 8px"><b>' + esc(t('language')) + '</b></p><select class="field" data-set="lang">' + Object.keys(LANGS).map(k => '<option value="' + k + '"' + (k === st.lang ? ' selected' : '') + '>' + LANGS[k] + '</option>').join('') + '</select>' +
-      '<p class="small" style="margin:14px 0 8px"><b>' + esc(t('theme')) + '</b></p><div class="chips">' + [['light', '☀'], ['dark', '☾'], ['contrast', '◐']].map(k => '<button class="chip" data-act="theme" data-v="' + k[0] + '" aria-pressed="' + (st.theme === k[0]) + '" aria-label="' + k[0] + '">' + k[1] + '</button>').join('') + '</div>';
+      '<p class="small" style="margin:14px 0 8px"><b>' + esc(t('theme')) + '</b></p><div class="chips">' + [['light', '☀'], ['dark', '☾'], ['contrast', '◐']].map(k => '<button class="chip" data-act="theme" data-v="' + k[0] + '" aria-pressed="' + (st.theme === k[0]) + '" aria-label="' + k[0] + '">' + k[1] + '</button>').join('') + '</div>' +
+      '<p class="small" style="margin:14px 0 8px"><b>' + esc(t('accent')) + '</b></p><div class="chips">' + [['lavender', '#7a5ca8'], ['teal', '#2f7f78'], ['coral', '#b5523a']].map(k => '<button class="chip" data-act="accent" data-v="' + k[0] + '" aria-pressed="' + (st.accent === k[0]) + '"><span aria-hidden="true" style="display:inline-block;width:14px;height:14px;border-radius:50%;background:' + k[1] + ';vertical-align:-2px;margin-right:6px"></span>' + esc(t('ac_' + k[0])) + '</button>').join('') + '</div>';
   }
   return h + '</div>';
 }
@@ -199,6 +210,7 @@ function rulesHtml() {
   return [1, 2, 3, 4, 5, 6].map(i => '<div style="display:flex;gap:12px;margin-top:12px"><span style="flex:0 0 30px;height:30px;border-radius:50%;background:var(--surface2);color:var(--deep);display:grid;place-items:center;font-weight:700">' + i + '</span><div><b>' + esc(t('r' + i + 't')) + '</b><div class="small" style="margin-top:2px">' + esc(t('r' + i)) + '</div></div></div>').join('');
 }
 
+function welcomeCard() { return '<div class="card tint" role="status"><p class="serif" style="font-size:20px;margin:0 0 4px">' + esc(t('welcomeBack')) + '</p><p class="small" style="margin:0 0 10px">' + esc(t('welcomeBody')) + '</p><button class="btn soft" data-act="welcomeOk">' + esc(t('gotIt')) + '</button></div>'; }
 function vDay(s, isToday) {
   const d = day(s); const f = fill(d); const base = 'days.' + s;
   const ring = 'background:conic-gradient(var(--primary) 0 ' + Math.min(f.pct, 100) + '%, var(--border) ' + Math.min(f.pct, 100) + '% 100%)';
@@ -286,8 +298,8 @@ function vHabits(mk, c) {
   return h;
 }
 function vQuarter(s) {
-  const qk = quarterKey(s); const q = quarterObj(qk); const y = parse(s).getFullYear(); const qi = Math.floor(parse(s).getMonth() / 3);
-  const months = [0, 1, 2].map(i => y + '-' + pad(qi * 3 + i + 1) + '-01');
+  const qk = quarterKey(s); const q = quarterObj(qk); const py = planYear(s); const y = pyLabel(py); const qi = Math.floor(relMonth(s) / 3);
+  const months = [0, 1, 2].map(i => addMonths(pyStart(py), qi * 3 + i));
   let h = '<div class="datebar"><div><p class="kicker">' + y + '</p><h1>' + esc(t('quarter')) + ' ' + (qi + 1) + '</h1></div></div>' + navArrows('quarterNav') +
     '<div class="card tint"><h2><span class="must"></span>' + esc(t('quarterGoal')) + '</h2><textarea rows="2" style="margin-top:8px" data-path="quarters.' + qk + '.goal" aria-label="' + esc(t('quarterGoal')) + '">' + esc(q.goal) + '</textarea>' +
     '<p class="small muted" style="margin:10px 0 4px">' + esc(t('why')) + '</p><input type="text" class="field" data-path="quarters.' + qk + '.why" value="' + esc(q.why) + '" aria-label="' + esc(t('why')) + '"></div>' +
@@ -299,17 +311,17 @@ function vQuarter(s) {
   return h;
 }
 function vYear(s) {
-  const y = parse(s).getFullYear(); const yo = yearObj(String(y)); const heads = wdNames('narrow');
+  const py = planYear(s); const y = pyLabel(py); const yo = yearObj(y); const heads = wdNames('narrow');
   let h = '<div class="datebar"><div><p class="kicker">' + esc(t('year')) + '</p><h1>' + y + '</h1></div></div>' + navArrows('yearNav') +
     '<div class="card tint"><h2><span class="must"></span>' + esc(t('big3', { y: y })) + ' <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· ' + esc(t('oneEnough')) + '</span></h2>' + lines('years.' + y + '.big3', yo.big3) + '</div><div class="minis">';
   for (let mi = 0; mi < 12; mi++) {
-    const mk = y + '-' + pad(mi + 1); const c = monthCells(mk);
+    const mk = addMonths(pyStart(py), mi).slice(0, 7); const c = monthCells(mk);
     h += '<button class="mini" data-act="openMonth" data-v="' + mk + '-01"><b>' + esc(fmt(mk + '-01', { month: 'short' })) + '</b><span class="g">' + heads.map(x => '<span>' + esc(x) + '</span>').join('');
     for (let i = 0; i < c.lead; i++) h += '<span></span>';
     for (let dn = 1; dn <= c.days; dn++) { const isSun = parse(mk + '-' + pad(dn)).getDay() === 0; h += '<span' + (hasContent(mk + '-' + pad(dn)) ? ' style="color:var(--primary);font-weight:700"' : (isSun ? ' class="sunt"' : '')) + '>' + dn + '</span>'; }
     h += '</span></button>';
   }
-  h += '</div><div class="card"><h2><span class="must"></span>' + esc(t('importantDates')) + '</h2>' + textList('years.' + y + '.dates', yo.dates, t('datesPh')) + '</div>' + quoteBlock(y);
+  h += '</div><div class="card"><h2><span class="must"></span>' + esc(t('importantDates')) + '</h2>' + textList('years.' + y + '.dates', yo.dates, t('datesPh')) + '</div>' + quoteBlock(py);
   return h;
 }
 function vPlan() {
@@ -402,11 +414,12 @@ const appEl = document.getElementById('app');
 function render(keepScroll) {
   document.documentElement.lang = S.settings.lang;
   document.documentElement.dataset.theme = S.settings.theme;
+  document.documentElement.dataset.accent = S.settings.accent || 'lavender';
   const y = window.scrollY;
   const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.path : null;
   let body;
   if (UI.view === 'setup') body = vSetup();
-  else if (UI.view === 'today') body = vDay(UI.date, true);
+  else if (UI.view === 'today') body = (UI.welcome ? welcomeCard() : '') + vDay(UI.date, true);
   else if (UI.view === 'plan') body = vPlan();
   else if (UI.view === 'review') body = vReview();
   else if (UI.view === 'lists') body = vLists();
@@ -443,6 +456,7 @@ appEl.addEventListener('change', e => {
   const el = e.target;
   if (el.type === 'checkbox' && el.dataset.path) { lastPath = el.dataset.path; ensureFor(el.dataset.path); setPath(el.dataset.path, el.checked); render(true); return; }
   if (el.dataset.set === 'lang') { S.settings.lang = el.value; save(); render(true); return; }
+  if (el.dataset.set === 'yearStart') { S.settings.yearStart = Number(el.value) || 1; save(); render(true); return; }
   if (el.dataset.act === 'import' && el.files[0]) {
     const r = new FileReader();
     r.onload = () => { try { const data = JSON.parse(r.result); if (!data || !data.settings) throw 0; S = Object.assign(blank(), data); save(); toast(t('imported')); } catch (err) { toast(t('importFail')); } };
@@ -467,13 +481,15 @@ appEl.addEventListener('click', e => {
     case 'startView': S.settings.start = v; save(); render(true); break;
     case 'weekStart': S.settings.weekStart = Number(v); save(); render(true); break;
     case 'theme': S.settings.theme = v; save(); render(true); break;
+    case 'accent': S.settings.accent = v; save(); render(true); break;
+    case 'welcomeOk': UI.welcome = false; render(true); break;
     case 'finishSetup': S.settings.setupDone = true; save(); UI.plan = { day: 'day', week: 'week', month: 'month' }[S.settings.start]; go(S.settings.start === 'day' ? 'today' : 'plan'); break;
     case 'planTab': UI.plan = v; render(); break;
     case 'dayNav': UI.date = v === '0' ? todayISO() : addDays(UI.date, Number(el.dataset.d)); render(); break;
     case 'weekNav': UI.date = el.dataset.d === '0' ? todayISO() : addDays(UI.date, 7 * Number(el.dataset.d)); render(); break;
     case 'monthNav': { if (el.dataset.d === '0') UI.date = todayISO(); else { const d = parse(UI.date); d.setDate(1); d.setMonth(d.getMonth() + Number(el.dataset.d)); UI.date = iso(d); } render(); break; }
     case 'quarterNav': { if (el.dataset.d === '0') UI.date = todayISO(); else { const d = parse(UI.date); d.setDate(1); d.setMonth(d.getMonth() + 3 * Number(el.dataset.d)); UI.date = iso(d); } render(); break; }
-    case 'yearNav': { if (el.dataset.d === '0') UI.date = todayISO(); else { const d = parse(UI.date); UI.date = (d.getFullYear() + Number(el.dataset.d)) + '-01-01'; } render(); break; }
+    case 'yearNav': { if (el.dataset.d === '0') UI.date = todayISO(); else { UI.date = addMonths(pyStart(planYear(UI.date)), 12 * Number(el.dataset.d)); } render(); break; }
     case 'openDay': UI.date = v; if (UI.view === 'plan') UI.plan = 'day'; render(); window.scrollTo(0, 0); break;
     case 'openMonth': UI.date = v; UI.plan = 'month'; render(); window.scrollTo(0, 0); break;
     case 'level': { ensureFor(el.dataset.path); const cur = getPath(el.dataset.path) || 0; const n = Number(v); setPath(el.dataset.path, cur === n ? n - 1 : n); lastPath = el.dataset.path; render(true); break; }
@@ -520,12 +536,12 @@ function downloadICS() {
   const tm = (S.settings.time || '07:30').replace(':', '') + '00';
   const d = todayISO().replace(/-/g, '');
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PaKuFamily//Anchor Planner//EN', 'BEGIN:VEVENT', 'UID:anchor-planner-' + Date.now() + '@pakufamily', 'DTSTAMP:' + stamp,
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MaZuZoFamily//The 60% Planner//EN', 'BEGIN:VEVENT', 'UID:60-planner-' + Date.now() + '@pakufamily', 'DTSTAMP:' + stamp,
     'DTSTART:' + d + 'T' + tm, 'DURATION:PT5M', 'RRULE:FREQ=DAILY', 'SUMMARY:' + t('calTitle'), 'DESCRIPTION:' + t('calDesc') + ' https://zondelekpp-wq.github.io/PaKuPlanner/',
     'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + t('calTitle'), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-  download('anchor-planner-reminder.ics', ics, 'text/calendar');
+  download('60-planner-reminder.ics', ics, 'text/calendar');
 }
-function exportData() { download('anchor-planner-backup-' + todayISO() + '.json', JSON.stringify(S), 'application/json'); }
+function exportData() { download('60-planner-backup-' + todayISO() + '.json', JSON.stringify(S), 'application/json'); }
 
 /* ---------- start ---------- */
 try {

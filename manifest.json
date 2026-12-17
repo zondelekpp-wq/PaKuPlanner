@@ -1,7 +1,7 @@
 {
-  "name": "MaZuZoPlanner · Anchor Planner",
-  "short_name": "Anchor Planner",
-  "description": "A free, offline planner anchored to a habit you already have. Fill about 60% and count it as a win.",
+  "name": "MaZuZoPlanner · The 60% Planner",
+  "short_name": "60% Planner",
+  "description": "A free, offline planner for ADHD, autistic and busy minds. Start any month, fill about 60% and count it as a win.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

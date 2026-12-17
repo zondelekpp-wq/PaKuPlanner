@@ -1,6 +1,6 @@
-# MaZuZoPlanner · Anchor Planner
+# MaZuZoPlanner · The 60% Planner
 
-Free, offline planner app from MaZuZoFamily. Anchor it to a habit you already have, fill about 60% and count it as a win.
+Free, offline planner app from MaZuZoFamily, the companion of the paper planner The 60% Planner (Hieronim Tyszko, MaZuZo Guides). Start any month, light/dark/high-contrast with three colours, 8 languages. Anchor it to a habit you already have, fill about 60% and count it as a win.
 
 Open: https://zondelekpp-wq.github.io/PaKuPlanner/
 
